@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PurchaseOrder } from './PurchaseOrder.js';
 import type { InventoryItem } from './InventoryItem.js';
+import type { PurchaseOrder } from './PurchaseOrder.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,37 @@ import type {
 
 export namespace ProductListing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'oemBrand'
-    | 'priceYen'
+    | 'oemVendorId'
+    | 'ontologyVerificationState'
+    | 'productName'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'skuCode'
-    | 'title'
+    | 'unitPriceYen'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly inventoryRecords: InventoryItem.ObjectSet;
-    readonly orders: $SingleLinkAccessor<PurchaseOrder>;
+    readonly purchaseOrder: $SingleLinkAccessor<PurchaseOrder>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +90,33 @@ export namespace ProductListing {
     /**
      *   property status: active
      *
-     *   display name: 'OemBrand'
+     *   display name: 'OemVendorId'
      */
-    readonly oemBrand: $PropType['string'] | undefined;
+    readonly oemVendorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PriceYen'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priceYen: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProductName'
+     */
+    readonly productName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +126,9 @@ export namespace ProductListing {
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'UnitPriceYen'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly unitPriceYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +171,7 @@ export interface ProductListing extends $ObjectTypeDefinition {
     strictProps: ProductListing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductListing';
-    description: 'An OEM-branded product offered on the okaimono marketplace, managed via the catalog module.';
+    description: 'A catalog entry for an OEM-manufactured product available on the okaimono marketplace, including pricing, inventory linkage, and publication state.';
     displayName: 'Product Listing';
     icon: {
       type: 'blueprint';
@@ -148,19 +180,27 @@ export interface ProductListing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       inventoryRecords: $ObjectMetadata.Link<InventoryItem, true>;
-      orders: $ObjectMetadata.Link<PurchaseOrder, false>;
+      purchaseOrder: $ObjectMetadata.Link<PurchaseOrder, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +240,33 @@ export interface ProductListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OemBrand'
+       *   display name: 'OemVendorId'
        */
-      oemBrand: $PropertyDef<'string', 'nullable', 'single'>;
+      oemVendorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PriceYen'
+       *   display name: 'OntologyVerificationState'
        */
-      priceYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProductName'
+       */
+      productName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +276,9 @@ export interface ProductListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'UnitPriceYen'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      unitPriceYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -4,6 +4,7 @@ export {
   dispatchFulfillmentShipment,
   publishProductListing,
   reconcileSettlementRecord,
+  restockInventoryItem,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -12,7 +13,9 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   FulfillmentShipment,
+  RepositoryAnchor,
   InventoryItem,
+  SekaiShushuDomain,
   ProductListing,
   PurchaseOrder,
   SettlementRecord,

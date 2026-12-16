@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-okaimono
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.okaimonod2cmarketplace.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-okaimono")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 10410)
+    (:md/sha256 "b8c1087328100b4dc232b876ec375a92ab509b062e53cddc8803d4a68e717013"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3759)
+    (:md/sha256 "6b06ca4ca5e1e099145e9e05a047dd19d2e4a2fd7a18dddf58702528f791eea2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6352)
+    (:md/sha256 "3d9f89a8c39bd2949cbafde50a850070717f105bcf6ea83139e177bad72a1da1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/okaimono-checkout-agent-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 902)
+    (:md/sha256 "1c8e055d51fcfd6ddcf9cee7de2709215dd144451573fc0e2e5b0a6cabf480a0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "appview/okaimono-purchase-assist-components-design.md")
+    (:md/role :doc)
+    (:md/bytes 1839)
+    (:md/sha256 "5ef471957f8511c2366c3fa36cb1f28f50145d1a39eff774a737e00c44109c40"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "appview/okaimono-shopping-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 4505)
+    (:md/sha256 "79f17df99bac005d14936c43e8e23715df94667e1c56cc1dcd810d75bc956813"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10829)
+    (:md/sha256 "5765fddbf39dd6d3bfdb4f24972ef09068f54e63de3a293d71e7808c2cf9cdb7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "okaimono-etzhayyim-ec-operating-spec.md")
+    (:md/role :spec)
+    (:md/bytes 12117)
+    (:md/sha256 "82d070bb7cb5e40da2b19161941aeefa1d3de34a013c10a33cfa50a802d96e18"))
+
+)

@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace dispatchFulfillmentShipment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    carrier: {
-      displayName: 'Carrier';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    carrierName: {
+      displayName: 'CarrierName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -21,12 +27,6 @@ export namespace dispatchFulfillmentShipment {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    deliveredAt: {
-      displayName: 'DeliveredAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -59,6 +59,18 @@ export namespace dispatchFulfillmentShipment {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     shippedAt: {
       displayName: 'ShippedAt';
       multiplicity: false;
@@ -83,17 +95,23 @@ export namespace dispatchFulfillmentShipment {
       nullable: false;
       type: 'string';
     };
+    warehouseCode: {
+      displayName: 'WarehouseCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.
+   * Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.
    */
   export interface Params {
-    readonly carrier: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly carrierName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly deliveredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,6 +123,10 @@ export namespace dispatchFulfillmentShipment {
 
     readonly isDelivered?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly shippedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly trackingNumber: ActionParam.PrimitiveType<'string'>;
@@ -112,12 +134,14 @@ export namespace dispatchFulfillmentShipment {
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly warehouseCode?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.
+     * Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: dispatchFulfillmentShipment.Params,
@@ -132,30 +156,33 @@ export namespace dispatchFulfillmentShipment {
 }
 
 /**
- * Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.
+ * Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} carrier
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} carrierName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deliveredAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isDelivered]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} shippedAt
  * @param {ActionParam.PrimitiveType<"string">} trackingNumber
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [warehouseCode]
  */
 export interface dispatchFulfillmentShipment extends ActionDefinition<dispatchFulfillmentShipment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'dispatchFulfillmentShipment';
-    description: 'Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.';
-    displayName: 'Dispatch Shipment';
+    description: 'Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.';
+    displayName: 'Dispatch Fulfillment Shipment';
     modifiedEntities: {
       FulfillmentShipment: {
         created: true;

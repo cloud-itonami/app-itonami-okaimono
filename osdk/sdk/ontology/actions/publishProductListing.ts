@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishProductListing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,17 +53,35 @@ export namespace publishProductListing {
       nullable: true;
       type: 'boolean';
     };
-    oemBrand: {
-      displayName: 'OemBrand';
+    oemVendorId: {
+      displayName: 'OemVendorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    priceYen: {
-      displayName: 'PriceYen';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    productName: {
+      displayName: 'ProductName';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     skuCode: {
       displayName: 'SkuCode';
@@ -65,11 +89,11 @@ export namespace publishProductListing {
       nullable: false;
       type: 'string';
     };
-    title: {
-      displayName: 'Title';
+    unitPriceYen: {
+      displayName: 'UnitPriceYen';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,11 @@ export namespace publishProductListing {
   };
 
   /**
-   * Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.
+   * Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,13 +127,19 @@ export namespace publishProductListing {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly oemBrand?: ActionParam.PrimitiveType<'string'> | null;
+    readonly oemVendorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly priceYen: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly productName: ActionParam.PrimitiveType<'string'>;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly skuCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly unitPriceYen: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace publishProductListing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.
+     * Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishProductListing.Params,
@@ -132,29 +164,33 @@ export namespace publishProductListing {
 }
 
 /**
- * Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.
+ * Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [oemBrand]
- * @param {ActionParam.PrimitiveType<"integer">} priceYen
+ * @param {ActionParam.PrimitiveType<"string">} [oemVendorId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} productName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} skuCode
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"double">} unitPriceYen
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishProductListing extends ActionDefinition<publishProductListing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishProductListing';
-    description: 'Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.';
+    description: 'Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be';
     displayName: 'Publish Product Listing';
     modifiedEntities: {
       ProductListing: {
