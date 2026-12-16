@@ -18,6 +18,7 @@ import type {
 
 export namespace SettlementRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,18 +26,27 @@ export namespace SettlementRecord {
     | 'governanceStatus'
     | 'grossAmountYen'
     | 'isReconciled'
-    | 'netAmountYen'
+    | 'oemPayoutYen'
+    | 'ontologyVerificationState'
+    | 'platformFeeYen'
+    | 'repositoryAnchorId'
     | 'settledAt'
     | 'settlementBatchId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly order: $SingleLinkAccessor<PurchaseOrder>;
+    readonly purchaseOrder: $SingleLinkAccessor<PurchaseOrder>;
     readonly titheAllocations: TitheAllocation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,7 +82,7 @@ export namespace SettlementRecord {
      *
      *   display name: 'GrossAmountYen'
      */
-    readonly grossAmountYen: $PropType['integer'] | undefined;
+    readonly grossAmountYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +92,27 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'NetAmountYen'
+     *   display name: 'OemPayoutYen'
      */
-    readonly netAmountYen: $PropType['integer'] | undefined;
+    readonly oemPayoutYen: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlatformFeeYen'
+     */
+    readonly platformFeeYen: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'A financial settlement entry managed by the settlement module, recording payouts and reconciliation.';
+    description: 'A financial settlement entry reconciling payment received from the shopper against OEM payout obligations and platform fees.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +176,25 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      order: $ObjectMetadata.Link<PurchaseOrder, false>;
+      purchaseOrder: $ObjectMetadata.Link<PurchaseOrder, false>;
       titheAllocations: $ObjectMetadata.Link<TitheAllocation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,7 +230,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
        *
        *   display name: 'GrossAmountYen'
        */
-      grossAmountYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      grossAmountYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +240,27 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NetAmountYen'
+       *   display name: 'OemPayoutYen'
        */
-      netAmountYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      oemPayoutYen: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlatformFeeYen'
+       */
+      platformFeeYen: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

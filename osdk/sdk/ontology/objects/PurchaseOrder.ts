@@ -19,26 +19,36 @@ import type {
 
 export namespace PurchaseOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPaid'
+    | 'isConfirmed'
+    | 'ontologyVerificationState'
     | 'orderNumber'
+    | 'orderStatus'
     | 'placedAt'
-    | 'status'
+    | 'repositoryAnchorId'
+    | 'shopperId'
     | 'totalAmountYen'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly lineItems: ProductListing.ObjectSet;
+    readonly orderedProducts: ProductListing.ObjectSet;
     readonly settlementRecords: SettlementRecord.ObjectSet;
     readonly shipments: FulfillmentShipment.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +82,15 @@ export namespace PurchaseOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsPaid'
+     *   display name: 'IsConfirmed'
      */
-    readonly isPaid: $PropType['boolean'] | undefined;
+    readonly isConfirmed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,21 +100,33 @@ export namespace PurchaseOrder {
     /**
      *   property status: active
      *
+     *   display name: 'OrderStatus'
+     */
+    readonly orderStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PlacedAt'
      */
     readonly placedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShopperId'
+     */
+    readonly shopperId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TotalAmountYen'
      */
-    readonly totalAmountYen: $PropType['integer'] | undefined;
+    readonly totalAmountYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +169,7 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
     strictProps: PurchaseOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PurchaseOrder';
-    description: "A shopper's order record managed by the order module, tracking line items and lifecycle state.";
+    description: 'A shopper-initiated order capturing line items, payment intent, and fulfillment routing for the okaimono marketplace.';
     displayName: 'Purchase Order';
     icon: {
       type: 'blueprint';
@@ -150,13 +178,13 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      lineItems: $ObjectMetadata.Link<ProductListing, true>;
+      orderedProducts: $ObjectMetadata.Link<ProductListing, true>;
       settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
       shipments: $ObjectMetadata.Link<FulfillmentShipment, true>;
     };
@@ -164,6 +192,12 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +231,15 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPaid'
+       *   display name: 'IsConfirmed'
        */
-      isPaid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +249,33 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OrderStatus'
+       */
+      orderStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PlacedAt'
        */
       placedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShopperId'
+       */
+      shopperId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TotalAmountYen'
        */
-      totalAmountYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalAmountYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

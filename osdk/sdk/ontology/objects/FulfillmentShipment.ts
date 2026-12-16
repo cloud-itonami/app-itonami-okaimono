@@ -17,42 +17,45 @@ import type {
 
 export namespace FulfillmentShipment {
   export type PropertyKeys =
-    | 'carrier'
+    | 'canonicalTargetId'
+    | 'carrierName'
     | 'createdAt'
-    | 'deliveredAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isDelivered'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'shippedAt'
     | 'trackingNumber'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'warehouseCode';
 
   export interface Links {
-    readonly order: $SingleLinkAccessor<PurchaseOrder>;
+    readonly purchaseOrder: $SingleLinkAccessor<PurchaseOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Carrier'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly carrier: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CarrierName'
+     */
+    readonly carrierName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeliveredAt'
-     */
-    readonly deliveredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,6 +89,18 @@ export namespace FulfillmentShipment {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ShippedAt'
      */
     readonly shippedAt: $PropType['timestamp'] | undefined;
@@ -107,6 +122,12 @@ export namespace FulfillmentShipment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WarehouseCode'
+     */
+    readonly warehouseCode: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface FulfillmentShipment extends $ObjectTypeDefinition {
     strictProps: FulfillmentShipment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FulfillmentShipment';
-    description: 'A shipment record managed by the fulfillment module, tracking dispatch and delivery.';
+    description: 'A shipment record tracking the physical dispatch of goods from OEM warehouse to the shopper, including carrier and tracking details.';
     displayName: 'Fulfillment Shipment';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface FulfillmentShipment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      order: $ObjectMetadata.Link<PurchaseOrder, false>;
+      purchaseOrder: $ObjectMetadata.Link<PurchaseOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +182,21 @@ export interface FulfillmentShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Carrier'
+       *   display name: 'CanonicalTargetId'
        */
-      carrier: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CarrierName'
+       */
+      carrierName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeliveredAt'
-       */
-      deliveredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,6 +230,18 @@ export interface FulfillmentShipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ShippedAt'
        */
       shippedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -230,6 +263,12 @@ export interface FulfillmentShipment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WarehouseCode'
+       */
+      warehouseCode: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.FulfillmentShipment';
     status: 'ACTIVE';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reconcileSettlementRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -45,7 +51,7 @@ export namespace reconcileSettlementRecord {
       displayName: 'GrossAmountYen';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     isReconciled: {
       displayName: 'IsReconciled';
@@ -53,11 +59,29 @@ export namespace reconcileSettlementRecord {
       nullable: true;
       type: 'boolean';
     };
-    netAmountYen: {
-      displayName: 'NetAmountYen';
+    oemPayoutYen: {
+      displayName: 'OemPayoutYen';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    platformFeeYen: {
+      displayName: 'PlatformFeeYen';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     settledAt: {
       displayName: 'SettledAt';
@@ -86,9 +110,11 @@ export namespace reconcileSettlementRecord {
   };
 
   /**
-   * Marks the settlement record as reconciled after matching against payment gateway statements.
+   * Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,11 +125,17 @@ export namespace reconcileSettlementRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grossAmountYen: ActionParam.PrimitiveType<'integer'>;
+    readonly grossAmountYen: ActionParam.PrimitiveType<'double'>;
 
     readonly isReconciled?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly netAmountYen: ActionParam.PrimitiveType<'integer'>;
+    readonly oemPayoutYen?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly platformFeeYen: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace reconcileSettlementRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks the settlement record as reconciled after matching against payment gateway statements.
+     * Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reconcileSettlementRecord.Params,
@@ -132,20 +164,24 @@ export namespace reconcileSettlementRecord {
 }
 
 /**
- * Marks the settlement record as reconciled after matching against payment gateway statements.
+ * Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} grossAmountYen
+ * @param {ActionParam.PrimitiveType<"double">} grossAmountYen
  * @param {ActionParam.PrimitiveType<"boolean">} [isReconciled]
- * @param {ActionParam.PrimitiveType<"integer">} netAmountYen
+ * @param {ActionParam.PrimitiveType<"double">} [oemPayoutYen]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} platformFeeYen
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
  * @param {ActionParam.PrimitiveType<"string">} settlementBatchId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,8 +190,8 @@ export namespace reconcileSettlementRecord {
 export interface reconcileSettlementRecord extends ActionDefinition<reconcileSettlementRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reconcileSettlementRecord';
-    description: 'Marks the settlement record as reconciled after matching against payment gateway statements.';
-    displayName: 'Reconcile Settlement';
+    description: 'Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on';
+    displayName: 'Reconcile Settlement Record';
     modifiedEntities: {
       SettlementRecord: {
         created: true;

@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-tithe-allocation": {
       "apiName": "compute-tithe-allocation",
-      "description": "Calculates the tithe amount based on allocationPercent and the parent settlement's grossAmountYen.",
+      "description": "Computes the tithe amount from a settlement record's net OEM payout using the configured titheRateBasisPoints, creating a new TitheAllocation linked to the source SettlementRecord.",
       "displayName": "Compute Tithe Allocation",
       "operations": [
         {
@@ -20,22 +20,22 @@
           "required": false,
           "typeClasses": []
         },
-        "allocationPercent": {
+        "allocationBatchId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AllocationPercent",
+          "displayName": "AllocationBatchId",
           "required": true,
           "typeClasses": []
         },
-        "amountYen": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AmountYen",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -127,12 +127,57 @@
             }
           }
         },
-        "recipientCode": {
+        "isRemitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRemitted",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecipientCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceRevenueYen": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SourceRevenueYen",
+          "required": false,
+          "typeClasses": []
+        },
+        "titheAmountYen": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TitheAmountYen",
+          "required": true,
+          "typeClasses": []
+        },
+        "titheRateBasisPoints": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TitheRateBasisPoints",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +205,7 @@
     },
     "confirm-purchase-order": {
       "apiName": "confirm-purchase-order",
-      "description": "Transitions the order status to confirmed and marks isPaid as true upon payment verification.",
+      "description": "Confirms a shopper-initiated purchase order by validating payment intent, decrementing linked inventory levels, and transitioning orderStatus to confirmed. Sets isConfirmed to true",
       "displayName": "Confirm Purchase Order",
       "operations": [
         {
@@ -169,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -258,12 +312,21 @@
             }
           }
         },
-        "isPaid": {
+        "isConfirmed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPaid",
+          "displayName": "IsConfirmed",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -276,6 +339,15 @@
           "required": true,
           "typeClasses": []
         },
+        "orderStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderStatus",
+          "required": false,
+          "typeClasses": []
+        },
         "placedAt": {
           "dataType": {
             "type": "timestamp"
@@ -285,18 +357,27 @@
           "required": false,
           "typeClasses": []
         },
-        "status": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shopperId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShopperId",
           "required": true,
           "typeClasses": []
         },
         "totalAmountYen": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "TotalAmountYen",
@@ -327,8 +408,8 @@
     },
     "dispatch-fulfillment-shipment": {
       "apiName": "dispatch-fulfillment-shipment",
-      "description": "Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.",
-      "displayName": "Dispatch Shipment",
+      "description": "Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.",
+      "displayName": "Dispatch Fulfillment Shipment",
       "operations": [
         {
           "objectTypeApiName": "FulfillmentShipment",
@@ -336,12 +417,21 @@
         }
       ],
       "parameters": {
-        "carrier": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Carrier",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "carrierName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CarrierName",
           "required": true,
           "typeClasses": []
         },
@@ -352,15 +442,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deliveredAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DeliveredAt",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -452,6 +533,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "shippedAt": {
           "dataType": {
             "type": "timestamp"
@@ -487,6 +586,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "warehouseCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WarehouseCode",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.dispatch-fulfillment-shipment",
@@ -494,7 +602,7 @@
     },
     "publish-product-listing": {
       "apiName": "publish-product-listing",
-      "description": "Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.",
+      "description": "Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be",
       "displayName": "Publish Product Listing",
       "operations": [
         {
@@ -503,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,22 +718,49 @@
           "required": false,
           "typeClasses": []
         },
-        "oemBrand": {
+        "oemVendorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OemBrand",
+          "displayName": "OemVendorId",
           "required": false,
           "typeClasses": []
         },
-        "priceYen": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PriceYen",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "productName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProductName",
           "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "skuCode": {
@@ -628,12 +772,12 @@
           "required": true,
           "typeClasses": []
         },
-        "title": {
+        "unitPriceYen": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "Title",
+          "displayName": "UnitPriceYen",
           "required": true,
           "typeClasses": []
         },
@@ -661,8 +805,8 @@
     },
     "reconcile-settlement-record": {
       "apiName": "reconcile-settlement-record",
-      "description": "Marks the settlement record as reconciled after matching against payment gateway statements.",
-      "displayName": "Reconcile Settlement",
+      "description": "Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on",
+      "displayName": "Reconcile Settlement Record",
       "operations": [
         {
           "objectTypeApiName": "SettlementRecord",
@@ -670,6 +814,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -761,7 +914,7 @@
         },
         "grossAmountYen": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "GrossAmountYen",
@@ -777,13 +930,40 @@
           "required": false,
           "typeClasses": []
         },
-        "netAmountYen": {
+        "oemPayoutYen": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "NetAmountYen",
+          "displayName": "OemPayoutYen",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "platformFeeYen": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "PlatformFeeYen",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "settledAt": {
@@ -825,121 +1005,316 @@
       },
       "rid": "ri.action.reconcile-settlement-record",
       "status": "ACTIVE"
+    },
+    "restock-inventory-item": {
+      "apiName": "restock-inventory-item",
+      "description": "Updates the quantityOnHand for an inventory item after a restock event, recording the lastRestockedAt timestamp and recalculating the isLowStock flag against the reorderThreshold.",
+      "displayName": "Restock Inventory Item",
+      "operations": [
+        {
+          "objectTypeApiName": "InventoryItem",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isLowStock": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsLowStock",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastRestockedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastRestockedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "quantityOnHand": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "QuantityOnHand",
+          "required": true,
+          "typeClasses": []
+        },
+        "reorderThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReorderThreshold",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "skuCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SkuCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "warehouseCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WarehouseCode",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.restock-inventory-item",
+      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-okaimono under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "FulfillmentShipment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1323,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "order",
+          "apiName": "purchaseOrder",
           "cardinality": "ONE",
-          "displayName": "order",
+          "displayName": "purchaseOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PurchaseOrder.order-generates-shipment.FulfillmentShipment",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-triggers-shipment.FulfillmentShipment",
           "objectTypeApiName": "PurchaseOrder",
           "status": "ACTIVE"
         }
@@ -961,7 +1336,7 @@
         "aliases": [],
         "apiName": "FulfillmentShipment",
         "datasources": [],
-        "description": "A shipment record managed by the fulfillment module, tracking dispatch and delivery.",
+        "description": "A shipment record tracking the physical dispatch of goods from OEM warehouse to the shopper, including carrier and tracking details.",
         "displayName": "Fulfillment Shipment",
         "icon": {
           "color": "#2D72D2",
@@ -971,12 +1346,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "carrier": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Carrier",
-            "rid": "ri.FulfillmentShipment.carrier",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FulfillmentShipment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "carrierName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CarrierName",
+            "rid": "ri.FulfillmentShipment.carrierName",
             "status": {
               "type": "active"
             },
@@ -989,18 +1376,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.FulfillmentShipment.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "deliveredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DeliveredAt",
-            "rid": "ri.FulfillmentShipment.deliveredAt",
             "status": {
               "type": "active"
             },
@@ -1067,6 +1442,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FulfillmentShipment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FulfillmentShipment.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "shippedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1114,6 +1513,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "warehouseCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WarehouseCode",
+            "rid": "ri.FulfillmentShipment.warehouseCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.FulfillmentShipment",
@@ -1125,7 +1536,7 @@
     "InventoryItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1138,7 +1549,7 @@
           "cardinality": "ONE",
           "displayName": "productListing",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProductListing.listing-tracks-inventory.InventoryItem",
+          "linkTypeRid": "ri.ProductListing.product-listing-has-inventory.InventoryItem",
           "objectTypeApiName": "ProductListing",
           "status": "ACTIVE"
         }
@@ -1147,7 +1558,7 @@
         "aliases": [],
         "apiName": "InventoryItem",
         "datasources": [],
-        "description": "A stock-keeping unit tracked in the inventory module with quantity and warehouse location.",
+        "description": "An inventory tracking record for an OEM product at a specific warehouse, maintaining stock levels and replenishment thresholds.",
         "displayName": "Inventory Item",
         "icon": {
           "color": "#2D72D2",
@@ -1157,6 +1568,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InventoryItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1217,12 +1640,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isLowStock": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsLowStock",
+            "rid": "ri.InventoryItem.isLowStock",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastRestockedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LastRestockedAt",
             "rid": "ri.InventoryItem.lastRestockedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InventoryItem.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1241,12 +1688,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reorderPoint": {
+          "reorderThreshold": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ReorderPoint",
-            "rid": "ri.InventoryItem.reorderPoint",
+            "displayName": "ReorderThreshold",
+            "rid": "ri.InventoryItem.reorderThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InventoryItem.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1311,7 +1770,7 @@
     "ProductListing": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1320,20 +1779,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "orders",
+          "apiName": "inventoryRecords",
+          "cardinality": "MANY",
+          "displayName": "inventoryRecords",
+          "linkTypeRid": "ri.ProductListing.product-listing-has-inventory.InventoryItem",
+          "objectTypeApiName": "InventoryItem",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "purchaseOrder",
           "cardinality": "ONE",
-          "displayName": "orders",
+          "displayName": "purchaseOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PurchaseOrder.order-contains-listing.ProductListing",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-contains-product.ProductListing",
           "objectTypeApiName": "PurchaseOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "inventoryRecords",
-          "cardinality": "MANY",
-          "displayName": "inventoryRecords",
-          "linkTypeRid": "ri.ProductListing.listing-tracks-inventory.InventoryItem",
-          "objectTypeApiName": "InventoryItem",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.okaimono-d2c-marketplace-to-repository-anchor.ProductListing",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.okaimono-d2c-marketplace-to-canonical-parent.ProductListing",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1341,7 +1818,7 @@
         "aliases": [],
         "apiName": "ProductListing",
         "datasources": [],
-        "description": "An OEM-branded product offered on the okaimono marketplace, managed via the catalog module.",
+        "description": "A catalog entry for an OEM-manufactured product available on the okaimono marketplace, including pricing, inventory linkage, and publication state.",
         "displayName": "Product Listing",
         "icon": {
           "color": "#2D72D2",
@@ -1351,6 +1828,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductListing.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1423,24 +1912,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "oemBrand": {
+          "oemVendorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OemBrand",
-            "rid": "ri.ProductListing.oemBrand",
+            "displayName": "OemVendorId",
+            "rid": "ri.ProductListing.oemVendorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priceYen": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PriceYen",
-            "rid": "ri.ProductListing.priceYen",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductListing.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "productName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProductName",
+            "rid": "ri.ProductListing.productName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.ProductListing.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductListing.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1459,12 +1984,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "title": {
+          "unitPriceYen": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "Title",
-            "rid": "ri.ProductListing.title",
+            "displayName": "UnitPriceYen",
+            "rid": "ri.ProductListing.unitPriceYen",
             "status": {
               "type": "active"
             },
@@ -1505,7 +2030,7 @@
     "PurchaseOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1514,10 +2039,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "lineItems",
+          "apiName": "orderedProducts",
           "cardinality": "MANY",
-          "displayName": "lineItems",
-          "linkTypeRid": "ri.PurchaseOrder.order-contains-listing.ProductListing",
+          "displayName": "orderedProducts",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-contains-product.ProductListing",
           "objectTypeApiName": "ProductListing",
           "status": "ACTIVE"
         },
@@ -1525,7 +2050,7 @@
           "apiName": "shipments",
           "cardinality": "MANY",
           "displayName": "shipments",
-          "linkTypeRid": "ri.PurchaseOrder.order-generates-shipment.FulfillmentShipment",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-triggers-shipment.FulfillmentShipment",
           "objectTypeApiName": "FulfillmentShipment",
           "status": "ACTIVE"
         },
@@ -1533,7 +2058,7 @@
           "apiName": "settlementRecords",
           "cardinality": "MANY",
           "displayName": "settlementRecords",
-          "linkTypeRid": "ri.PurchaseOrder.order-settles-record.SettlementRecord",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-generates-settlement.SettlementRecord",
           "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         }
@@ -1542,7 +2067,7 @@
         "aliases": [],
         "apiName": "PurchaseOrder",
         "datasources": [],
-        "description": "A shopper's order record managed by the order module, tracking line items and lifecycle state.",
+        "description": "A shopper-initiated order capturing line items, payment intent, and fulfillment routing for the okaimono marketplace.",
         "displayName": "Purchase Order",
         "icon": {
           "color": "#2D72D2",
@@ -1552,6 +2077,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PurchaseOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1612,12 +2149,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPaid": {
+          "isConfirmed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPaid",
-            "rid": "ri.PurchaseOrder.isPaid",
+            "displayName": "IsConfirmed",
+            "rid": "ri.PurchaseOrder.isConfirmed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PurchaseOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1636,6 +2185,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "orderStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrderStatus",
+            "rid": "ri.PurchaseOrder.orderStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "placedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1648,12 +2209,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.PurchaseOrder.status",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PurchaseOrder.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shopperId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShopperId",
+            "rid": "ri.PurchaseOrder.shopperId",
             "status": {
               "type": "active"
             },
@@ -1662,7 +2235,7 @@
           },
           "totalAmountYen": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "TotalAmountYen",
             "rid": "ri.PurchaseOrder.totalAmountYen",
@@ -1706,7 +2279,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1715,11 +2288,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "order",
+          "apiName": "purchaseOrder",
           "cardinality": "ONE",
-          "displayName": "order",
+          "displayName": "purchaseOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PurchaseOrder.order-settles-record.SettlementRecord",
+          "linkTypeRid": "ri.PurchaseOrder.purchase-order-generates-settlement.SettlementRecord",
           "objectTypeApiName": "PurchaseOrder",
           "status": "ACTIVE"
         },
@@ -1727,7 +2300,7 @@
           "apiName": "titheAllocations",
           "cardinality": "MANY",
           "displayName": "titheAllocations",
-          "linkTypeRid": "ri.SettlementRecord.settlement-allocates-tithe.TitheAllocation",
+          "linkTypeRid": "ri.SettlementRecord.settlement-record-drives-tithe.TitheAllocation",
           "objectTypeApiName": "TitheAllocation",
           "status": "ACTIVE"
         }
@@ -1736,7 +2309,7 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "A financial settlement entry managed by the settlement module, recording payouts and reconciliation.",
+        "description": "A financial settlement entry reconciling payment received from the shopper against OEM payout obligations and platform fees.",
         "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1746,6 +2319,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1808,7 +2393,7 @@
           },
           "grossAmountYen": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "GrossAmountYen",
             "rid": "ri.SettlementRecord.grossAmountYen",
@@ -1830,12 +2415,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "netAmountYen": {
+          "oemPayoutYen": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "NetAmountYen",
-            "rid": "ri.SettlementRecord.netAmountYen",
+            "displayName": "OemPayoutYen",
+            "rid": "ri.SettlementRecord.oemPayoutYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "platformFeeYen": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "PlatformFeeYen",
+            "rid": "ri.SettlementRecord.platformFeeYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1900,7 +2521,7 @@
     "TitheAllocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1913,7 +2534,7 @@
           "cardinality": "ONE",
           "displayName": "settlementRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SettlementRecord.settlement-allocates-tithe.TitheAllocation",
+          "linkTypeRid": "ri.SettlementRecord.settlement-record-drives-tithe.TitheAllocation",
           "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         }
@@ -1922,7 +2543,7 @@
         "aliases": [],
         "apiName": "TitheAllocation",
         "datasources": [],
-        "description": "A tithe-split allocation record managed by the tithe module, distributing revenue shares.",
+        "description": "A tithe (zakyo) distribution record computing the obligatory share from marketplace revenue per the etzhayyim tithe policy.",
         "displayName": "Tithe Allocation",
         "icon": {
           "color": "#2D72D2",
@@ -1944,24 +2565,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "allocationPercent": {
+          "allocationBatchId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AllocationPercent",
-            "rid": "ri.TitheAllocation.allocationPercent",
+            "displayName": "AllocationBatchId",
+            "rid": "ri.TitheAllocation.allocationBatchId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "amountYen": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AmountYen",
-            "rid": "ri.TitheAllocation.amountYen",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TitheAllocation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2028,12 +2649,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recipientCode": {
+          "isRemitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRemitted",
+            "rid": "ri.TitheAllocation.isRemitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecipientCode",
-            "rid": "ri.TitheAllocation.recipientCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TitheAllocation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TitheAllocation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceRevenueYen": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SourceRevenueYen",
+            "rid": "ri.TitheAllocation.sourceRevenueYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "titheAmountYen": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TitheAmountYen",
+            "rid": "ri.TitheAllocation.titheAmountYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "titheRateBasisPoints": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TitheRateBasisPoints",
+            "rid": "ri.TitheAllocation.titheRateBasisPoints",
             "status": {
               "type": "active"
             },
@@ -2070,54 +2751,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "okaimonoD2cMarketplaceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "okaimonoD2cMarketplaceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.okaimono-d2c-marketplace-to-repository-anchor.ProductListing",
+          "objectTypeApiName": "ProductListing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "okaimonoD2cMarketplaceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "okaimonoD2cMarketplaceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.okaimono-d2c-marketplace-to-canonical-parent.ProductListing",
+          "objectTypeApiName": "ProductListing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOkaimono",
-    "description": "Ontology for an AI-operated D2C OEM-only e-commerce marketplace covering catalog, orders, inventory, fulfillment, settlement, and tithe-split domains.",
+    "description": "Palantir Foundry ontology governing the okaimono AI-operated D2C OEM-only e-commerce marketplace across product catalog, purchasing, fulfillment, settlement, and tithe allocation lifecycles.",
     "displayName": "Okaimono D2C OEM Marketplace Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-okaimono-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

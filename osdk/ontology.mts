@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-okaimono under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objProductListing = defineObject({
   apiName: "ProductListing",
   displayName: "Product Listing",
   pluralDisplayName: "Product Listings",
-  description: "An OEM-branded product offered on the okaimono marketplace, managed via the catalog module.",
+  description: "A catalog entry for an OEM-manufactured product available on the okaimono marketplace, including pricing, inventory linkage, and publication state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     skuCode: str(),
-    title: str(),
-    priceYen: int(),
-    oemBrand: str(),
+    productName: str(),
+    unitPriceYen: dbl(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedAt: ts(),
+    oemVendorId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,45 +156,25 @@ export const objPurchaseOrder = defineObject({
   apiName: "PurchaseOrder",
   displayName: "Purchase Order",
   pluralDisplayName: "Purchase Orders",
-  description: "A shopper's order record managed by the order module, tracking line items and lifecycle state.",
+  description: "A shopper-initiated order capturing line items, payment intent, and fulfillment routing for the okaimono marketplace.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     orderNumber: str(),
-    totalAmountYen: int(),
-    status: str(),
+    shopperId: str(),
+    totalAmountYen: dbl(),
+    orderStatus: str(),
     placedAt: ts(),
-    isPaid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objInventoryItem = defineObject({
-  apiName: "InventoryItem",
-  displayName: "Inventory Item",
-  pluralDisplayName: "Inventory Items",
-  description: "A stock-keeping unit tracked in the inventory module with quantity and warehouse location.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    skuCode: str(),
-    quantityOnHand: int(),
-    reorderPoint: int(),
-    warehouseCode: str(),
-    lastRestockedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isConfirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +184,24 @@ export const objFulfillmentShipment = defineObject({
   apiName: "FulfillmentShipment",
   displayName: "Fulfillment Shipment",
   pluralDisplayName: "Fulfillment Shipments",
-  description: "A shipment record managed by the fulfillment module, tracking dispatch and delivery.",
+  description: "A shipment record tracking the physical dispatch of goods from OEM warehouse to the shopper, including carrier and tracking details.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     trackingNumber: str(),
-    carrier: str(),
+    carrierName: str(),
     shippedAt: ts(),
-    deliveredAt: ts(),
     isDelivered: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    warehouseCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +211,25 @@ export const objSettlementRecord = defineObject({
   apiName: "SettlementRecord",
   displayName: "Settlement Record",
   pluralDisplayName: "Settlement Records",
-  description: "A financial settlement entry managed by the settlement module, recording payouts and reconciliation.",
+  description: "A financial settlement entry reconciling payment received from the shopper against OEM payout obligations and platform fees.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     settlementBatchId: str(),
-    grossAmountYen: int(),
-    netAmountYen: int(),
+    grossAmountYen: dbl(),
+    platformFeeYen: dbl(),
+    oemPayoutYen: dbl(),
     settledAt: ts(),
     isReconciled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,50 +239,60 @@ export const objTitheAllocation = defineObject({
   apiName: "TitheAllocation",
   displayName: "Tithe Allocation",
   pluralDisplayName: "Tithe Allocations",
-  description: "A tithe-split allocation record managed by the tithe module, distributing revenue shares.",
+  description: "A tithe (zakyo) distribution record computing the obligatory share from marketplace revenue per the etzhayyim tithe policy.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    allocationPercent: dbl(),
-    recipientCode: str(),
-    amountYen: int(),
+    allocationBatchId: str(),
+    titheRateBasisPoints: int(),
+    titheAmountYen: dbl(),
+    sourceRevenueYen: dbl(),
     allocatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isRemitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkOrderContainsListing = defineLink({
-  apiName: "orderContainsListing",
-  one: {
-    object: objPurchaseOrder,
-    metadata: {
-      apiName: "lineItems",
-      displayName: "lineItems",
-      pluralDisplayName: "lineItems",
-      visibility: "NORMAL",
-    },
+export const objInventoryItem = defineObject({
+  apiName: "InventoryItem",
+  displayName: "Inventory Item",
+  pluralDisplayName: "Inventory Items",
+  description: "An inventory tracking record for an OEM product at a specific warehouse, maintaining stock levels and replenishment thresholds.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    skuCode: str(),
+    warehouseCode: str(),
+    quantityOnHand: int(),
+    reorderThreshold: int(),
+    lastRestockedAt: ts(),
+    isLowStock: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objProductListing,
-    metadata: {
-      apiName: "orders",
-      displayName: "orders",
-      pluralDisplayName: "orders",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkListingTracksInventory = defineLink({
-  apiName: "listingTracksInventory",
+export const linkProductListingHasInventory = defineLink({
+  apiName: "productListingHasInventory",
   one: {
     object: objProductListing,
     metadata: {
@@ -269,8 +314,31 @@ export const linkListingTracksInventory = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOrderGeneratesShipment = defineLink({
-  apiName: "orderGeneratesShipment",
+export const linkPurchaseOrderContainsProduct = defineLink({
+  apiName: "purchaseOrderContainsProduct",
+  one: {
+    object: objPurchaseOrder,
+    metadata: {
+      apiName: "orderedProducts",
+      displayName: "orderedProducts",
+      pluralDisplayName: "orderedProducts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductListing,
+    metadata: {
+      apiName: "purchaseOrder",
+      displayName: "purchaseOrder",
+      pluralDisplayName: "purchaseOrder",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPurchaseOrderTriggersShipment = defineLink({
+  apiName: "purchaseOrderTriggersShipment",
   one: {
     object: objPurchaseOrder,
     metadata: {
@@ -283,17 +351,17 @@ export const linkOrderGeneratesShipment = defineLink({
   toMany: {
     object: objFulfillmentShipment,
     metadata: {
-      apiName: "order",
-      displayName: "order",
-      pluralDisplayName: "order",
+      apiName: "purchaseOrder",
+      displayName: "purchaseOrder",
+      pluralDisplayName: "purchaseOrder",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOrderSettlesRecord = defineLink({
-  apiName: "orderSettlesRecord",
+export const linkPurchaseOrderGeneratesSettlement = defineLink({
+  apiName: "purchaseOrderGeneratesSettlement",
   one: {
     object: objPurchaseOrder,
     metadata: {
@@ -306,17 +374,17 @@ export const linkOrderSettlesRecord = defineLink({
   toMany: {
     object: objSettlementRecord,
     metadata: {
-      apiName: "order",
-      displayName: "order",
-      pluralDisplayName: "order",
+      apiName: "purchaseOrder",
+      displayName: "purchaseOrder",
+      pluralDisplayName: "purchaseOrder",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSettlementAllocatesTithe = defineLink({
-  apiName: "settlementAllocatesTithe",
+export const linkSettlementRecordDrivesTithe = defineLink({
+  apiName: "settlementRecordDrivesTithe",
   one: {
     object: objSettlementRecord,
     metadata: {
@@ -338,17 +406,63 @@ export const linkSettlementAllocatesTithe = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "okaimonoD2cMarketplaceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "okaimonoD2cMarketplaceGovernedRecords",
+      displayName: "okaimonoD2cMarketplaceGovernedRecords",
+      pluralDisplayName: "okaimonoD2cMarketplaceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductListing,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "okaimonoD2cMarketplaceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "okaimonoD2cMarketplaceDomainItems",
+      displayName: "okaimonoD2cMarketplaceDomainItems",
+      pluralDisplayName: "okaimonoD2cMarketplaceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductListing,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionPublishProductListing = defineCreateObjectAction({
   objectType: objProductListing,
   apiName: "publish-product-listing",
   displayName: "Publish Product Listing",
-  description: "Sets isPublished to true, making the OEM product listing visible to shoppers on the marketplace.",
+  description: "Publishes a product listing to the okaimono storefront, setting isPublished to true and recording the publishedAt timestamp. Validates that linked inventory has sufficient stock be",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     skuCode: reqStr(),
-    title: reqStr(),
-    priceYen: reqInt(),
+    productName: reqStr(),
+    unitPriceYen: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +475,13 @@ export const actionConfirmPurchaseOrder = defineCreateObjectAction({
   objectType: objPurchaseOrder,
   apiName: "confirm-purchase-order",
   displayName: "Confirm Purchase Order",
-  description: "Transitions the order status to confirmed and marks isPaid as true upon payment verification.",
+  description: "Confirms a shopper-initiated purchase order by validating payment intent, decrementing linked inventory levels, and transitioning orderStatus to confirmed. Sets isConfirmed to true",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     orderNumber: reqStr(),
-    totalAmountYen: reqInt(),
-    status: reqStr(),
+    shopperId: reqStr(),
+    totalAmountYen: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,13 +493,13 @@ export const actionConfirmPurchaseOrder = defineCreateObjectAction({
 export const actionDispatchFulfillmentShipment = defineCreateObjectAction({
   objectType: objFulfillmentShipment,
   apiName: "dispatch-fulfillment-shipment",
-  displayName: "Dispatch Shipment",
-  description: "Records the shippedAt timestamp and assigns a carrier tracking number to the shipment.",
+  displayName: "Dispatch Fulfillment Shipment",
+  description: "Dispatches a shipment from the OEM warehouse by assigning a carrier, recording the tracking number, and setting shippedAt. Updates the parent purchase order status to shipped.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     trackingNumber: reqStr(),
-    carrier: reqStr(),
+    carrierName: reqStr(),
     shippedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -398,14 +512,14 @@ export const actionDispatchFulfillmentShipment = defineCreateObjectAction({
 export const actionReconcileSettlementRecord = defineCreateObjectAction({
   objectType: objSettlementRecord,
   apiName: "reconcile-settlement-record",
-  displayName: "Reconcile Settlement",
-  description: "Marks the settlement record as reconciled after matching against payment gateway statements.",
+  displayName: "Reconcile Settlement Record",
+  description: "Reconciles a settlement record by verifying gross amount against platform fee and OEM payout components, then marking isReconciled as true. Triggers tithe allocation computation on",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     settlementBatchId: reqStr(),
-    grossAmountYen: reqInt(),
-    netAmountYen: reqInt(),
+    grossAmountYen: reqDbl(),
+    platformFeeYen: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +532,32 @@ export const actionComputeTitheAllocation = defineCreateObjectAction({
   objectType: objTitheAllocation,
   apiName: "compute-tithe-allocation",
   displayName: "Compute Tithe Allocation",
-  description: "Calculates the tithe amount based on allocationPercent and the parent settlement's grossAmountYen.",
+  description: "Computes the tithe amount from a settlement record's net OEM payout using the configured titheRateBasisPoints, creating a new TitheAllocation linked to the source SettlementRecord.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    allocationPercent: reqDbl(),
-    recipientCode: reqStr(),
-    amountYen: reqInt(),
+    allocationBatchId: reqStr(),
+    titheRateBasisPoints: reqInt(),
+    titheAmountYen: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRestockInventoryItem = defineCreateObjectAction({
+  objectType: objInventoryItem,
+  apiName: "restock-inventory-item",
+  displayName: "Restock Inventory Item",
+  description: "Updates the quantityOnHand for an inventory item after a restock event, recording the lastRestockedAt timestamp and recalculating the isLowStock flag against the reorderThreshold.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    skuCode: reqStr(),
+    warehouseCode: reqStr(),
+    quantityOnHand: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

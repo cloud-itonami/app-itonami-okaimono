@@ -17,14 +17,18 @@ import type {
 
 export namespace InventoryItem {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isLowStock'
     | 'lastRestockedAt'
+    | 'ontologyVerificationState'
     | 'quantityOnHand'
-    | 'reorderPoint'
+    | 'reorderThreshold'
+    | 'repositoryAnchorId'
     | 'skuCode'
     | 'updatedAt'
     | 'validationDigest'
@@ -35,6 +39,12 @@ export namespace InventoryItem {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +78,21 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
+     *   display name: 'IsLowStock'
+     */
+    readonly isLowStock: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastRestockedAt'
      */
     readonly lastRestockedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +102,15 @@ export namespace InventoryItem {
     /**
      *   property status: active
      *
-     *   display name: 'ReorderPoint'
+     *   display name: 'ReorderThreshold'
      */
-    readonly reorderPoint: $PropType['integer'] | undefined;
+    readonly reorderThreshold: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     strictProps: InventoryItem.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InventoryItem';
-    description: 'A stock-keeping unit tracked in the inventory module with quantity and warehouse location.';
+    description: 'An inventory tracking record for an OEM product at a specific warehouse, maintaining stock levels and replenishment thresholds.';
     displayName: 'Inventory Item';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       productListing: $ObjectMetadata.Link<ProductListing, false>;
@@ -158,6 +186,12 @@ export interface InventoryItem extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +225,21 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsLowStock'
+       */
+      isLowStock: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastRestockedAt'
        */
       lastRestockedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +249,15 @@ export interface InventoryItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReorderPoint'
+       *   display name: 'ReorderThreshold'
        */
-      reorderPoint: $PropertyDef<'integer', 'nullable', 'single'>;
+      reorderThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
