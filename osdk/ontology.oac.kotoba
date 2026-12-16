@@ -5,8 +5,9 @@
 (ontology cloud.itonami.okaimonod2cmarketplace.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
-  (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:status :confirmed)
+  (:canonical-authority "cloud-itonami/itonami:ontology/omise-okaimono-ontology.kotoba")
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-okaimono")
   (:iri-base "https://itonami.cloud/ns/okaimono-d2c-marketplace#")
 
@@ -15,7 +16,8 @@
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/skuCode :okaimono-d2c-marketplace/title :okaimono-d2c-marketplace/priceYen :okaimono-d2c-marketplace/oemBrand :okaimono-d2c-marketplace/isPublished])
-    (:invariant "Every ProductListing must have a non-empty oemBrand and skuCode before isPublished can be set to true.")
+    (:canonical-class :omise-okaimono/OmiseShouhin)
+    (:invariant "Every ProductListing must have a non-empty oemBrand and skuCode before isPublished can be set to true (INV-EC-02).")
     (:meaning "Enforces that only OEM-branded listings with valid SKU codes can be published to the marketplace catalog."))
 
   (class :okaimono-d2c-marketplace/PurchaseOrder
@@ -23,7 +25,8 @@
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/orderNumber :okaimono-d2c-marketplace/totalAmountYen :okaimono-d2c-marketplace/status :okaimono-d2c-marketplace/placedAt :okaimono-d2c-marketplace/isPaid])
-    (:invariant "An order cannot transition to confirmed status unless isPaid is true and totalAmountYen is greater than zero.")
+    (:canonical-class :omise-okaimono/OmiseChuumon)
+    (:invariant "A PurchaseOrder cannot transition to confirmed status unless isPaid is true and totalAmountYen is greater than zero (INV-EC-01).")
     (:meaning "Manages the state machine for purchase orders from placement through payment confirmation."))
 
   (class :okaimono-d2c-marketplace/InventoryItem
@@ -31,7 +34,8 @@
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/skuCode :okaimono-d2c-marketplace/quantityOnHand :okaimono-d2c-marketplace/reorderPoint :okaimono-d2c-marketplace/warehouseCode :okaimono-d2c-marketplace/lastRestockedAt])
-    (:invariant "quantityOnHand must never be negative; when it drops below reorderPoint, a replenishment signal is raised.")
+    (:canonical-class :omise-okaimono/SoukoTanaZaiko)
+    (:invariant "InventoryItem quantityOnHand must never be negative; when it drops below reorderPoint, a replenishment signal is raised (INV-EC-03/13).")
     (:meaning "Monitors stock levels and triggers reorder logic when quantities fall below the reorder point."))
 
   (class :okaimono-d2c-marketplace/FulfillmentShipment
@@ -39,24 +43,27 @@
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/trackingNumber :okaimono-d2c-marketplace/carrier :okaimono-d2c-marketplace/shippedAt :okaimono-d2c-marketplace/deliveredAt :okaimono-d2c-marketplace/isDelivered])
-    (:invariant "A TitheAllocation can only be created for a SettlementRecord where isReconciled is true.")
-    (:meaning "Ensures that settlement records are fully reconciled before tithe allocations are computed."))
+    (:canonical-class :omise-okaimono/SoukoHaisouTsiseki)
+    (:invariant "A FulfillmentShipment must have a non-null trackingNumber and carrier before shippedAt is recorded; once isDelivered=true it is terminal (INV-EC-13).")
+    (:meaning "Tracks the physical movement of goods from dispatch through delivery confirmation."))
 
   (class :okaimono-d2c-marketplace/SettlementRecord
     (:extends [:kotoba/Resource])
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/settlementBatchId :okaimono-d2c-marketplace/grossAmountYen :okaimono-d2c-marketplace/netAmountYen :okaimono-d2c-marketplace/settledAt :okaimono-d2c-marketplace/isReconciled])
-    (:invariant "A FulfillmentShipment must have a non-null trackingNumber and carrier before shippedAt is recorded.")
-    (:meaning "Tracks the physical movement of goods from dispatch through delivery confirmation."))
+    (:canonical-class :omise-okaimono/OmiseKessan)
+    (:invariant "A SettlementRecord must satisfy grossAmountYen >= netAmountYen >= 0 with exact 10% TitheRouter split and ADR-0014 HC-Gate requiresOwner=true before isReconciled=true (INV-EC-01/08).")
+    (:meaning "Reconciles multi-rail order settlement under ADR-0014 HC-Gate."))
 
   (class :okaimono-d2c-marketplace/TitheAllocation
     (:extends [:kotoba/Resource])
     (:implements [:okaimono-d2c-marketplace/DomainGovernedArtifact])
     (:primary-key :okaimono-d2c-marketplace/entityId)
     (:required [:okaimono-d2c-marketplace/entityId :okaimono-d2c-marketplace/allocationPercent :okaimono-d2c-marketplace/recipientCode :okaimono-d2c-marketplace/amountYen :okaimono-d2c-marketplace/allocatedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A tithe-split allocation record managed by the tithe module, distributing revenue shares."))
+    (:canonical-class :omise-okaimono/ShuppishaSeisanDaicho)
+    (:invariant "A TitheAllocation can only be created for a SettlementRecord where isReconciled is true and allocationPercent equals 10% (INV-EC-01/14).")
+    (:meaning "Ensures that settlement records are fully reconciled before tithe allocations are computed."))
 
   (relation :okaimono-d2c-marketplace/orderContainsListing
     (:from :okaimono-d2c-marketplace/PurchaseOrder)
@@ -105,12 +112,14 @@
     (:target :okaimono-d2c-marketplace/SettlementRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
+    (:requires-owner true)
     (:meaning "Marks the settlement record as reconciled after matching against payment gateway statements."))
 
   (action :okaimono-d2c-marketplace/compute-tithe-allocation
     (:target :okaimono-d2c-marketplace/TitheAllocation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
+    (:requires-owner true)
     (:meaning "Calculates the tithe amount based on allocationPercent and the parent settlement's grossAmountYen."))
 
 )
